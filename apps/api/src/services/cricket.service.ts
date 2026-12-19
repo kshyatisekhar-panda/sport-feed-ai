@@ -155,7 +155,13 @@ function mapCricApiMatch(m: CricApiMatch): Match {
  * Search for cricket matches by team name
  */
 export async function searchCricketMatches(teamName: string): Promise<Match[]> {
-  const matches = await getLiveCricketMatches();
+  return filterCricketMatches(await getLiveCricketMatches(), teamName);
+}
+
+/**
+ * Keep the matches whose teams match a name or a common abbreviation
+ */
+export function filterCricketMatches(matches: Match[], teamName: string): Match[] {
   const searchTerm = teamName.toLowerCase();
 
   // Common team abbreviations

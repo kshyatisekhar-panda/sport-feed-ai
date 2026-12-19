@@ -1,15 +1,21 @@
-import type { QueryContext, QueryResponse, ConfidenceLevel } from '@sports-ai/shared';
+import type { QueryContext, QueryResponse, ConfidenceLevel, LLMOutput } from '@sports-ai/shared';
 import { calculateConfidence, extractSources } from '@sports-ai/shared';
 import { createEmptyContext } from '@sports-ai/prompts';
-import { searchTeams, searchPlayers, getTeamLastEvents } from './sports-db.service.js';
-import { searchNews, getLatestNews } from './rss-feed.service.js';
-import { getLiveCricketMatches, searchCricketMatches } from './cricket.service.js';
+import type { SportsDataSource } from './data-source.js';
+import { liveDataSource } from './live-data-source.js';
 import { queryLLM } from './llm.service.js';
+
+export interface QueryDeps {
+  dataSource: SportsDataSource;
+  answer: (query: string, context: QueryContext) => Promise<LLMOutput>;
+}
+
+const defaultDeps: QueryDeps = { dataSource: liveDataSource, answer: queryLLM };
 
 /**
  * Extract keywords from query for searching
  */
-function extractKeywords(query: string): string[] {
+export function extractKeywords(query: string): string[] {
   // Remove common words and punctuation, but keep sports-related terms
   const stopWords = new Set([
     'the',
@@ -80,7 +86,7 @@ function extractKeywords(query: string): string[] {
 /**
  * Determine query intent
  */
-function detectIntent(
+export function detectIntent(
   query: string
 ): 'news' | 'team' | 'player' | 'match' | 'cricket' | 'general' {
   const q = query.toLowerCase();
@@ -149,7 +155,10 @@ function detectIntent(
 /**
  * Gather context data based on query
  */
-async function gatherContext(query: string): Promise<QueryContext> {
+export async function gatherContext(
+  query: string,
+  ds: SportsDataSource = liveDataSource
+): Promise<QueryContext> {
   const context = createEmptyContext();
   const keywords = extractKeywords(query);
   const intent = detectIntent(query);
@@ -163,13 +172,13 @@ async function gatherContext(query: string): Promise<QueryContext> {
     // Cricket-specific handling
     if (intent === 'cricket') {
       promises.push(
-        searchCricketMatches(searchTerm).then((matches) => {
+        ds.searchCricketMatches(searchTerm).then((matches) => {
           context.matches = matches;
         })
       );
       // Also get all live matches if specific search returns empty
       promises.push(
-        getLiveCricketMatches().then((matches) => {
+        ds.getLiveCricketMatches().then((matches) => {
           if (context.matches.length === 0) {
             context.matches = matches;
           }
@@ -177,7 +186,7 @@ async function gatherContext(query: string): Promise<QueryContext> {
       );
       // Search cricket news
       promises.push(
-        searchNews(searchTerm + ' cricket').then((articles) => {
+        ds.searchNews(searchTerm + ' cricket').then((articles) => {
           context.articles = articles;
         })
       );
@@ -185,8 +194,8 @@ async function gatherContext(query: string): Promise<QueryContext> {
       // Always fetch some news for non-cricket queries
       const newsPromise =
         intent === 'news' || keywords.length === 0
-          ? getLatestNews(10)
-          : searchNews(searchTerm);
+          ? ds.getLatestNews(10)
+          : ds.searchNews(searchTerm);
 
       promises.push(
         newsPromise.then((articles) => {
@@ -196,11 +205,11 @@ async function gatherContext(query: string): Promise<QueryContext> {
 
       if (intent === 'team' || intent === 'match' || intent === 'general') {
         promises.push(
-          searchTeams(searchTerm).then(async (teams) => {
+          ds.searchTeams(searchTerm).then(async (teams) => {
             context.teams = teams.slice(0, 5);
             // If we found teams, get their recent matches
             if (teams.length > 0) {
-              const matches = await getTeamLastEvents(teams[0].id);
+              const matches = await ds.getTeamLastEvents(teams[0].id);
               context.matches = matches;
             }
           })
@@ -209,7 +218,7 @@ async function gatherContext(query: string): Promise<QueryContext> {
 
       if (intent === 'player' || intent === 'general') {
         promises.push(
-          searchPlayers(searchTerm).then((players) => {
+          ds.searchPlayers(searchTerm).then((players) => {
             context.players = players.slice(0, 5);
           })
         );
@@ -228,9 +237,12 @@ async function gatherContext(query: string): Promise<QueryContext> {
 /**
  * Process a user query and return a response
  */
-export async function processQuery(query: string): Promise<QueryResponse> {
+export async function processQuery(
+  query: string,
+  deps: QueryDeps = defaultDeps
+): Promise<QueryResponse> {
   // Gather context from various sources
-  const context = await gatherContext(query);
+  const context = await gatherContext(query, deps.dataSource);
 
   // Check if we have any data
   const hasData =
@@ -249,7 +261,7 @@ export async function processQuery(query: string): Promise<QueryResponse> {
   }
 
   // Query the LLM with context
-  const llmResponse = await queryLLM(query, context);
+  const llmResponse = await deps.answer(query, context);
 
   // Calculate confidence based on data quality
   const dataConfidence = calculateConfidence(context.articles, context.matches);

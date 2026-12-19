@@ -87,35 +87,18 @@ export function generateDataOnlyResponse(
     answer += '\n';
   }
 
-  // Check for match information - show all matches in table format
-  if (context.matches.length > 0) {
-    const isResultQuery = query.includes('result') || query.includes('score') ||
-                          query.includes('game') || query.includes('match') ||
-                          query.includes('last') || query.includes('recent');
-
-    if (isResultQuery) {
-      // Show matches in a table format
-      answer += `\n**Recent Match Results:**\n\n`;
-      answer += `| Date | Home | Score | Away | Competition |\n`;
-      answer += `|------|------|-------|------|-------------|\n`;
-      context.matches.slice(0, 5).forEach((match) => {
-        const score = match.homeScore !== null && match.awayScore !== null
-          ? `${match.homeScore} - ${match.awayScore}`
-          : 'TBD';
-        const date = match.date ? match.date.slice(0, 10) : '-';
-        answer += `| ${date} | ${match.homeTeam} | ${score} | ${match.awayTeam} | ${match.league} |\n`;
-      });
-    } else {
-      // Simple list format
-      answer += `\n**Recent Matches:**\n`;
-      context.matches.slice(0, 5).forEach((match) => {
-        const score = match.homeScore !== null && match.awayScore !== null
-          ? `${match.homeScore} - ${match.awayScore}`
-          : 'vs';
-        answer += `- ${match.homeTeam} ${score} ${match.awayTeam} (${match.league})\n`;
-      });
+  // Matches: played results and upcoming fixtures in separate tables
+  const table = (title: string, matches: QueryContext['matches']) => {
+    if (matches.length === 0) return '';
+    let t = `\n**${title}:**\n\n| Date | Home | Score | Away | Competition |\n|------|------|-------|------|-------------|\n`;
+    for (const m of matches.slice(0, 5)) {
+      const score = m.homeScore !== null && m.awayScore !== null ? `${m.homeScore} - ${m.awayScore}` : 'vs';
+      t += `| ${m.date ? m.date.slice(0, 10) : '-'} | ${m.homeTeam} | ${score} | ${m.awayTeam} | ${m.league} |\n`;
     }
-  }
+    return t;
+  };
+  answer += table('Results', context.matches.filter((m) => m.status !== 'scheduled'));
+  answer += table('Upcoming', context.matches.filter((m) => m.status === 'scheduled'));
 
   // Fallback if no data
   if (!answer) {

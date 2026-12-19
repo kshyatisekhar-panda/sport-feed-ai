@@ -14,12 +14,19 @@
     "build:packages": "npm run build --workspace=@sports-ai/shared && npm run build --workspace=@sports-ai/prompts",
     "build:apps": "npm run build --workspace=@sports-ai/api && npm run build --workspace=@sports-ai/web",
     "lint": "npm run lint --workspaces --if-present",
-    "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules apps/*/.next packages/*/dist apps/*/dist"
+    "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules apps/*/.next packages/*/dist apps/*/dist",
+    "test": "vitest run",
+    "eval:routing": "tsx eval/run.ts",
+    "typecheck": "npm run build:packages && tsc --noEmit -p apps/api && tsc --noEmit -p eval",
+    "eval": "tsx eval/run.ts --answers"
   },
   "devDependencies": {
-    "typescript": "^5.3.3"
+    "tsx": "^4.23.16",
+    "typescript": "^5.3.3",
+    "vitest": "^3.2.7"
   },
   "engines": {
-    "node": ">=18.0.0"
-  }
+    "node": ">=20.12.0"
+  },
+  "type": "module"
 }

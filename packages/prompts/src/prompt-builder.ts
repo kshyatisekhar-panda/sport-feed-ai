@@ -1,6 +1,8 @@
 import type { QueryContext, Article, Match, Team, Player, Standing } from '@sports-ai/shared';
 import { SYSTEM_PROMPT, QUERY_WRAPPER_PROMPT } from './system-prompt.js';
 
+const sourceTag = (source?: string) => (source ? ` [source: ${source}]` : '');
+
 /**
  * Format articles for context
  */
@@ -28,7 +30,7 @@ function formatMatches(matches: Match[]): string {
   return matches
     .map(
       (m) =>
-        `- ${m.homeTeam} ${m.homeScore ?? '?'} - ${m.awayScore ?? '?'} ${m.awayTeam} (${m.league}, ${m.status}, ${m.date})`
+        `- ${m.homeTeam} ${m.homeScore ?? '?'} - ${m.awayScore ?? '?'} ${m.awayTeam} (${m.league}, ${m.status}, ${m.date}${m.venue ? `, ${m.venue}` : ''})${sourceTag(m.source)}`
     )
     .join('\n');
 }
@@ -45,6 +47,8 @@ function formatTeams(teams: Team[]): string {
       if (t.country) info += ` (${t.country})`;
       if (t.league) info += ` - ${t.league}`;
       if (t.stadium) info += ` - Stadium: ${t.stadium}`;
+      if (t.founded) info += ` - Founded: ${t.founded}`;
+      info += sourceTag(t.source);
       if (t.description) info += `\n  ${t.description}`;
       return info;
     })
@@ -63,6 +67,8 @@ function formatPlayers(players: Player[]): string {
       if (p.position) info += ` (${p.position})`;
       if (p.team) info += ` - ${p.team}`;
       if (p.nationality) info += ` - ${p.nationality}`;
+      if (p.birthDate) info += ` - Born: ${p.birthDate}`;
+      info += sourceTag(p.source);
       if (p.description) info += `\n  ${p.description}`;
       return info;
     })

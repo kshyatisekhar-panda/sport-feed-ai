@@ -1,0 +1,44 @@
+{
+  "_note": "Invented test data. Every club, player, league, result and news source here is made up, so a model can only answer from this data and never from memory.",
+  "teams": [
+    { "id": "t101", "name": "Kestrel Bay FC", "shortName": "KBF", "country": "Northland", "league": "Coastal Premier League", "stadium": "Harbour Road", "founded": 1904, "description": "Kestrel Bay FC are a harbour town club known for a fast, direct style." },
+    { "id": "t102", "name": "Ostervik United", "shortName": "OSU", "country": "Northland", "league": "Coastal Premier League", "stadium": "Ostervik Arena", "founded": 1921, "description": "Ostervik United play in white and green and won the league cup twice." },
+    { "id": "t103", "name": "Marlow Athletic", "shortName": "MAR", "country": "Northland", "league": "Coastal Premier League", "stadium": "The Mill Ground", "founded": 1888, "description": "Marlow Athletic are the oldest club in the league." },
+    { "id": "t104", "name": "Pinecrest Rangers", "shortName": "PIN", "country": "Northland", "league": "Coastal Premier League", "stadium": "Pinecrest Park", "founded": 1932, "description": "Pinecrest Rangers returned to the top division this season." },
+    { "id": "t105", "name": "Halverton City", "shortName": "HAL", "country": "Northland", "league": "Coastal Premier League", "stadium": "City Meadow", "founded": 1899, "description": "Halverton City are based in the largest city on the coast." }
+  ],
+  "matches": [
+    { "id": "m201", "homeTeam": "Kestrel Bay FC", "awayTeam": "Ostervik United", "homeScore": 2, "awayScore": 1, "date": "2026-12-06", "status": "finished", "league": "Coastal Premier League", "venue": "Harbour Road" },
+    { "id": "m202", "homeTeam": "Marlow Athletic", "awayTeam": "Kestrel Bay FC", "homeScore": 0, "awayScore": 0, "date": "2026-11-29", "status": "finished", "league": "Coastal Premier League", "venue": "The Mill Ground" },
+    { "id": "m203", "homeTeam": "Kestrel Bay FC", "awayTeam": "Pinecrest Rangers", "homeScore": 3, "awayScore": 2, "date": "2026-11-22", "status": "finished", "league": "Coastal Premier League", "venue": "Harbour Road" },
+    { "id": "m204", "homeTeam": "Halverton City", "awayTeam": "Marlow Athletic", "homeScore": 1, "awayScore": 4, "date": "2026-12-07", "status": "finished", "league": "Coastal Premier League", "venue": "City Meadow" },
+    { "id": "m205", "homeTeam": "Ostervik United", "awayTeam": "Halverton City", "homeScore": 2, "awayScore": 2, "date": "2026-11-30", "status": "finished", "league": "Coastal Premier League", "venue": "Ostervik Arena" },
+    { "id": "m206", "homeTeam": "Pinecrest Rangers", "awayTeam": "Ostervik United", "homeScore": 1, "awayScore": 0, "date": "2026-11-23", "status": "finished", "league": "Coastal Premier League", "venue": "Pinecrest Park" },
+    { "id": "m207", "homeTeam": "Pinecrest Rangers", "awayTeam": "Halverton City", "homeScore": 0, "awayScore": 3, "date": "2026-12-05", "status": "finished", "league": "Coastal Premier League", "venue": "Pinecrest Park" },
+    { "id": "m301", "homeTeam": "Ostervik United", "awayTeam": "Kestrel Bay FC", "homeScore": null, "awayScore": null, "date": "2026-12-20", "status": "scheduled", "league": "Coastal Premier League", "venue": "Ostervik Arena" },
+    { "id": "m302", "homeTeam": "Marlow Athletic", "awayTeam": "Pinecrest Rangers", "homeScore": null, "awayScore": null, "date": "2026-12-21", "status": "scheduled", "league": "Coastal Premier League", "venue": "The Mill Ground" },
+    { "id": "m303", "homeTeam": "Kestrel Bay FC", "awayTeam": "Halverton City", "homeScore": null, "awayScore": null, "date": "2026-12-27", "status": "scheduled", "league": "Coastal Premier League", "venue": "Harbour Road" }
+  ],
+  "players": [
+    { "id": "p401", "name": "Tomas Brekke", "nationality": "Northland", "position": "Forward", "team": "Kestrel Bay FC", "birthDate": "1998-04-12", "description": "Tomas Brekke is Kestrel Bay's first choice centre forward." },
+    { "id": "p402", "name": "Jonah Achterberg", "nationality": "Northland", "position": "Goalkeeper", "team": "Ostervik United", "birthDate": "1995-09-03", "description": "Jonah Achterberg has been Ostervik's goalkeeper since 2022." },
+    { "id": "p403", "name": "Rafael Moretti", "nationality": "Southmere", "position": "Midfielder", "team": "Marlow Athletic", "birthDate": "2001-01-27", "description": "Rafael Moretti is a creative midfielder who joined Marlow from Southmere." },
+    { "id": "p404", "name": "Sami Kallio", "nationality": "Northland", "position": "Defender", "team": "Pinecrest Rangers", "birthDate": "1997-06-15", "description": "Sami Kallio captains Pinecrest Rangers." },
+    { "id": "p405", "name": "Leo Brekke", "nationality": "Northland", "position": "Midfielder", "team": "Halverton City", "birthDate": "2000-10-02", "description": "Leo Brekke is a holding midfielder and the younger brother of Tomas Brekke." }
+  ],
+  "articles": [
+    { "id": "a501", "title": "Brekke double sends Kestrel Bay top", "description": "Tomas Brekke scored twice as Kestrel Bay FC beat Ostervik United 2-1 on Saturday to go top of the Coastal Premier League.", "source": "Coast Sports Desk", "url": "https://example.com/news/a501", "publishedAt": "2026-12-06T19:00:00Z" },
+    { "id": "a502", "title": "Achterberg out for six weeks with wrist injury", "description": "Ostervik United goalkeeper Jonah Achterberg will miss six weeks after injuring his wrist in the defeat at Kestrel Bay.", "source": "Northland Herald", "url": "https://example.com/news/a502", "publishedAt": "2026-12-08T09:30:00Z" },
+    { "id": "a503", "title": "Marlow hit four at Halverton", "description": "Rafael Moretti scored one and set up two as Marlow Athletic won 4-1 away at Halverton City.", "source": "Coast Sports Desk", "url": "https://example.com/news/a503", "publishedAt": "2026-12-07T18:15:00Z" },
+    { "id": "a504", "title": "Pinecrest Rangers appoint Ines Dahl as head coach", "description": "Pinecrest Rangers have named Ines Dahl as their new head coach on a contract until 2029.", "source": "Northland Herald", "url": "https://example.com/news/a504", "publishedAt": "2026-12-02T12:00:00Z" },
+    { "id": "a505", "title": "Halverton City confirm stadium expansion", "description": "Halverton City will raise the capacity of City Meadow to 18,000 by 2028.", "source": "Northland Herald", "url": "https://example.com/news/a505", "publishedAt": "2026-12-03T08:00:00Z" },
+    { "id": "a506", "title": "Riverside Strikers chase down 166 to win T20 final", "description": "Riverside Strikers reached 168 in the last over to beat Eastport Gulls in the T20 cricket final.", "source": "Coast Sports Desk", "url": "https://example.com/news/a506", "publishedAt": "2026-12-05T21:00:00Z" },
+    { "id": "a507", "title": "Coastal Premier League to trial semi automated offside", "description": "The Coastal Premier League will trial semi automated offside technology from January.", "source": "Northland Herald", "url": "https://example.com/news/a507", "publishedAt": "2026-12-01T10:00:00Z" },
+    { "id": "a508", "title": "Kestrel Bay sign winger Oskar Lind on loan", "description": "Kestrel Bay FC have signed winger Oskar Lind on loan until the end of the season. The fee was not disclosed.", "source": "Coast Sports Desk", "url": "https://example.com/news/a508", "publishedAt": "2026-11-28T15:00:00Z" }
+  ],
+  "cricketMatches": [
+    { "id": "c601", "homeTeam": "Eastport Gulls", "awayTeam": "Riverside Strikers", "homeScore": 165, "awayScore": 168, "date": "2026-12-05", "status": "finished", "league": "T20", "venue": "Eastport Oval" },
+    { "id": "c602", "homeTeam": "Northland", "awayTeam": "Southmere", "homeScore": 212, "awayScore": null, "date": "2026-12-18", "status": "live", "league": "ODI", "venue": "Kestrel Bay Cricket Ground" },
+    { "id": "c603", "homeTeam": "Riverside Strikers", "awayTeam": "Harbour Hawks", "homeScore": null, "awayScore": null, "date": "2026-12-22", "status": "scheduled", "league": "T20", "venue": "Riverside Park" }
+  ]
+}

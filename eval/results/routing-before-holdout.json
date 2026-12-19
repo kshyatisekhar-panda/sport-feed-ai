@@ -1,0 +1,206 @@
+{
+  "label": "before",
+  "set": "holdout",
+  "hits": 6,
+  "total": 20,
+  "rows": [
+    {
+      "id": "h01",
+      "category": "results",
+      "question": "kestrel bay score",
+      "retrieval": true,
+      "fetched": [
+        "a501",
+        "a502",
+        "a508",
+        "m201",
+        "m202",
+        "m203",
+        "t101"
+      ]
+    },
+    {
+      "id": "h02",
+      "category": "results",
+      "question": "how did ostervik get on last time out",
+      "retrieval": false,
+      "fetched": []
+    },
+    {
+      "id": "h03",
+      "category": "results",
+      "question": "Marlow vs Halverton",
+      "retrieval": false,
+      "fetched": []
+    },
+    {
+      "id": "h04",
+      "category": "results",
+      "question": "results for Pinecrest Rangers",
+      "retrieval": false,
+      "fetched": []
+    },
+    {
+      "id": "h05",
+      "category": "fixtures",
+      "question": "who do Halverton play next",
+      "retrieval": false,
+      "fetched": []
+    },
+    {
+      "id": "h06",
+      "category": "fixtures",
+      "question": "Pinecrest next game",
+      "retrieval": false,
+      "fetched": [
+        "a504",
+        "m203",
+        "m206",
+        "m207",
+        "t104"
+      ]
+    },
+    {
+      "id": "h07",
+      "category": "fixtures",
+      "question": "Is there a game at Harbour Road soon?",
+      "retrieval": false,
+      "fetched": []
+    },
+    {
+      "id": "h08",
+      "category": "teams",
+      "question": "where do Ostervik play their home games",
+      "retrieval": false,
+      "fetched": []
+    },
+    {
+      "id": "h09",
+      "category": "teams",
+      "question": "how old is Marlow Athletic",
+      "retrieval": false,
+      "fetched": []
+    },
+    {
+      "id": "h10",
+      "category": "teams",
+      "question": "When was Kestrel Bay founded",
+      "retrieval": false,
+      "fetched": []
+    },
+    {
+      "id": "h11",
+      "category": "players",
+      "question": "Kallio",
+      "retrieval": true,
+      "fetched": [
+        "p404"
+      ]
+    },
+    {
+      "id": "h12",
+      "category": "players",
+      "question": "what team does Leo Brekke play for",
+      "retrieval": false,
+      "fetched": []
+    },
+    {
+      "id": "h13",
+      "category": "news",
+      "question": "Who coaches Pinecrest?",
+      "retrieval": false,
+      "fetched": []
+    },
+    {
+      "id": "h14",
+      "category": "news",
+      "question": "offside technology",
+      "retrieval": true,
+      "fetched": [
+        "a507"
+      ]
+    },
+    {
+      "id": "h15",
+      "category": "news",
+      "question": "Moretti assists",
+      "retrieval": false,
+      "fetched": []
+    },
+    {
+      "id": "h16",
+      "category": "news",
+      "question": "Halverton expansion capacity",
+      "retrieval": false,
+      "fetched": []
+    },
+    {
+      "id": "h17",
+      "category": "cricket",
+      "question": "Eastport Gulls cricket",
+      "retrieval": true,
+      "fetched": [
+        "c601",
+        "c602",
+        "c603"
+      ]
+    },
+    {
+      "id": "h18",
+      "category": "cricket",
+      "question": "Southmere ODI",
+      "retrieval": true,
+      "fetched": [
+        "c601",
+        "c602",
+        "c603"
+      ]
+    },
+    {
+      "id": "h19",
+      "category": "cricket",
+      "question": "live cricket scores",
+      "retrieval": true,
+      "fetched": [
+        "c601",
+        "c602",
+        "c603"
+      ]
+    },
+    {
+      "id": "h20",
+      "category": "unanswerable",
+      "question": "How long is Tomas Brekke's contract?",
+      "retrieval": null,
+      "fetched": []
+    },
+    {
+      "id": "h21",
+      "category": "unanswerable",
+      "question": "What time does Ostervik vs Kestrel Bay kick off?",
+      "retrieval": false,
+      "fetched": []
+    },
+    {
+      "id": "h22",
+      "category": "unanswerable",
+      "question": "Ticket prices at City Meadow",
+      "retrieval": null,
+      "fetched": []
+    },
+    {
+      "id": "h23",
+      "category": "unanswerable",
+      "question": "Manchester United score",
+      "retrieval": null,
+      "fetched": []
+    },
+    {
+      "id": "h24",
+      "category": "unanswerable",
+      "question": "Who is the Kestrel Bay goalkeeper?",
+      "retrieval": null,
+      "fetched": []
+    }
+  ]
+}

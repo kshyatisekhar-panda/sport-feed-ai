@@ -29,11 +29,11 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     const { query } = result.data;
 
     // Process the query
-    const response = await processQuery(query);
+    const { answer, sources, confidence, mode, notes } = await processQuery(query);
 
     res.json({
       success: true,
-      data: response,
+      data: { answer, sources, confidence, mode, notes },
     });
   } catch (error) {
     next(error);

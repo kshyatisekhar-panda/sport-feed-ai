@@ -1,66 +1,42 @@
 import type { QueryContext, LLMOutput } from '@sports-ai/shared';
 import { buildPrompt, getSystemPrompt } from '@sports-ai/prompts';
 import { config } from '../config/app.config.js';
+import { createLLMClient, isModelConfigured, type LLMClient } from './llm-client.js';
 
-// OpenAI-compatible API types (works with Groq, OpenRouter, Together, OpenAI, Ollama, etc.)
-interface ChatMessage {
-  role: 'system' | 'user' | 'assistant';
-  content: string;
-}
-
-interface ChatCompletionResponse {
-  id: string;
-  object: string;
-  created: number;
-  model: string;
-  choices: {
-    index: number;
-    message: {
-      role: string;
-      content: string;
-    };
-    finish_reason: string;
-  }[];
-  usage?: {
-    prompt_tokens: number;
-    completion_tokens: number;
-    total_tokens: number;
-  };
-}
+const NO_MODEL_NOTE =
+  'No language model is configured, so this shows the fetched data without a written answer.';
+const MODEL_FAILED_NOTE =
+  'The language model did not respond, so this shows the fetched data without a written answer.';
 
 /**
- * Query the LLM with context
+ * Ask the model to answer from the context. Without a model, or when the
+ * model fails, return the fetched data itself and say so.
  */
 export async function queryLLM(
   userQuery: string,
-  context: QueryContext
+  context: QueryContext,
+  client: LLMClient | null = isModelConfigured() ? createLLMClient() : null
 ): Promise<LLMOutput> {
-  // Use mock mode if enabled or if no API key configured (except for local Ollama)
-  const needsApiKey = config.llm.provider !== 'ollama';
-  if (config.llm.mockMode || (needsApiKey && !config.llm.apiKey)) {
-    if (needsApiKey && !config.llm.apiKey) {
-      console.log(`No LLM_API_KEY configured for ${config.llm.provider}, using mock mode`);
-    }
-    return generateMockResponse(userQuery, context);
+  if (!client) {
+    return { ...generateDataOnlyResponse(userQuery, context), notes: [NO_MODEL_NOTE] };
   }
 
-  const prompt = buildPrompt(userQuery, context);
-  const systemPrompt = getSystemPrompt();
-
   try {
-    const response = await callLLM(prompt, systemPrompt);
-    return parseResponse(response);
+    const { content } = await client.chat([
+      { role: 'system', content: getSystemPrompt() },
+      { role: 'user', content: buildPrompt(userQuery, context) },
+    ]);
+    return { ...parseResponse(content), mode: 'model' };
   } catch (error) {
     console.error('LLM query failed:', error);
-    console.log('Falling back to mock response...');
-    return generateMockResponse(userQuery, context);
+    return { ...generateDataOnlyResponse(userQuery, context), notes: [MODEL_FAILED_NOTE] };
   }
 }
 
 /**
- * Generate a mock response based on context data
+ * List the fetched data without a model
  */
-function generateMockResponse(
+export function generateDataOnlyResponse(
   userQuery: string,
   context: QueryContext
 ): LLMOutput {
@@ -111,35 +87,18 @@ function generateMockResponse(
     answer += '\n';
   }
 
-  // Check for match information - show all matches in table format
-  if (context.matches.length > 0) {
-    const isResultQuery = query.includes('result') || query.includes('score') ||
-                          query.includes('game') || query.includes('match') ||
-                          query.includes('last') || query.includes('recent');
-
-    if (isResultQuery) {
-      // Show matches in a table format
-      answer += `\n**Recent Match Results:**\n\n`;
-      answer += `| Date | Home | Score | Away | Competition |\n`;
-      answer += `|------|------|-------|------|-------------|\n`;
-      context.matches.slice(0, 5).forEach((match) => {
-        const score = match.homeScore !== null && match.awayScore !== null
-          ? `${match.homeScore} - ${match.awayScore}`
-          : 'TBD';
-        const date = match.date ? match.date.slice(0, 10) : '-';
-        answer += `| ${date} | ${match.homeTeam} | ${score} | ${match.awayTeam} | ${match.league} |\n`;
-      });
-    } else {
-      // Simple list format
-      answer += `\n**Recent Matches:**\n`;
-      context.matches.slice(0, 5).forEach((match) => {
-        const score = match.homeScore !== null && match.awayScore !== null
-          ? `${match.homeScore} - ${match.awayScore}`
-          : 'vs';
-        answer += `- ${match.homeTeam} ${score} ${match.awayTeam} (${match.league})\n`;
-      });
+  // Matches: played results and upcoming fixtures in separate tables
+  const table = (title: string, matches: QueryContext['matches']) => {
+    if (matches.length === 0) return '';
+    let t = `\n**${title}:**\n\n| Date | Home | Score | Away | Competition |\n|------|------|-------|------|-------------|\n`;
+    for (const m of matches.slice(0, 5)) {
+      const score = m.homeScore !== null && m.awayScore !== null ? `${m.homeScore} - ${m.awayScore}` : 'vs';
+      t += `| ${m.date ? m.date.slice(0, 10) : '-'} | ${m.homeTeam} | ${score} | ${m.awayTeam} | ${m.league} |\n`;
     }
-  }
+    return t;
+  };
+  answer += table('Results', context.matches.filter((m) => m.status !== 'scheduled'));
+  answer += table('Upcoming', context.matches.filter((m) => m.status === 'scheduled'));
 
   // Fallback if no data
   if (!answer) {
@@ -149,75 +108,16 @@ function generateMockResponse(
 
   return {
     answer: answer.trim(),
-    sources: sources.length > 0 ? sources : ['SportsFeed AI'],
-    confidence: context.articles.length > 2 ? 'high' : context.articles.length > 0 ? 'medium' : 'low',
+    sources,
+    confidence: 'low',
+    mode: 'data-only',
   };
-}
-
-/**
- * Call LLM using OpenAI-compatible API (works with all providers)
- */
-async function callLLM(prompt: string, system: string): Promise<string> {
-  const url = `${config.llm.baseUrl}/chat/completions`;
-
-  const messages: ChatMessage[] = [
-    { role: 'system', content: system },
-    { role: 'user', content: prompt },
-  ];
-
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-
-  // Add authorization header if API key is configured
-  if (config.llm.apiKey) {
-    headers['Authorization'] = `Bearer ${config.llm.apiKey}`;
-  }
-
-  // OpenRouter requires additional headers
-  if (config.llm.provider === 'openrouter') {
-    headers['HTTP-Referer'] = 'https://sportsfeed-ai.local';
-    headers['X-Title'] = 'SportsFeed AI';
-  }
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), config.llm.timeout);
-
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        model: config.llm.model,
-        messages,
-        temperature: 0.3,
-        max_tokens: 1024,
-      }),
-      signal: controller.signal,
-    });
-
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`LLM API error (${config.llm.provider}): ${response.status} - ${errorText}`);
-    }
-
-    const data = (await response.json()) as ChatCompletionResponse;
-    return data.choices[0]?.message?.content || '';
-  } catch (error) {
-    clearTimeout(timeoutId);
-    if (error instanceof Error && error.name === 'AbortError') {
-      throw new Error('LLM request timed out');
-    }
-    throw error;
-  }
 }
 
 /**
  * Parse LLM response into structured output
  */
-function parseResponse(response: string): LLMOutput {
+export function parseResponse(response: string): LLMOutput {
   // Try to extract JSON from response
   const jsonMatch = response.match(/\{[\s\S]*"answer"[\s\S]*\}/);
 
@@ -256,19 +156,12 @@ function validateConfidence(value: unknown): LLMOutput['confidence'] {
  * Check if LLM service is available
  */
 export async function checkLLMHealth(): Promise<boolean> {
-  if (config.llm.mockMode) {
-    return true; // Mock mode is always "healthy"
-  }
+  if (!isModelConfigured()) return false;
+  if (config.llm.provider !== 'ollama') return true;
 
-  // For cloud providers, check if API key is configured
-  if (config.llm.provider !== 'ollama') {
-    return !!config.llm.apiKey;
-  }
-
-  // Ollama health check (local)
+  // Local Ollama: check that it is running.
   try {
-    const response = await fetch('http://localhost:11434/api/tags', {
-      method: 'GET',
+    const response = await fetch(`${config.llm.baseUrl.replace(/\/v1$/, '')}/api/tags`, {
       signal: AbortSignal.timeout(5000),
     });
     return response.ok;

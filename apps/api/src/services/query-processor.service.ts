@@ -1,238 +1,67 @@
-import type { QueryContext, QueryResponse, ConfidenceLevel } from '@sports-ai/shared';
-import { calculateConfidence, extractSources } from '@sports-ai/shared';
-import { createEmptyContext } from '@sports-ai/prompts';
-import { searchTeams, searchPlayers, getTeamLastEvents } from './sports-db.service.js';
-import { searchNews, getLatestNews } from './rss-feed.service.js';
-import { getLiveCricketMatches, searchCricketMatches } from './cricket.service.js';
+import type { QueryContext, QueryResponse, ConfidenceLevel, LLMOutput } from '@sports-ai/shared';
+import {
+  calculateConfidence,
+  checkGrounding,
+  contextSources,
+  type GroundingReport,
+} from '@sports-ai/shared';
+import { buildContextString } from '@sports-ai/prompts';
+import type { SportsDataSource } from './data-source.js';
+import { liveDataSource } from './live-data-source.js';
+import { createFixtureDataSource } from './fixture-data-source.js';
+import { config } from '../config/app.config.js';
 import { queryLLM } from './llm.service.js';
+import { gatherKeywordContext } from './retrieval/keyword.js';
+import { gatherAgentContext } from './retrieval/agent.js';
+import { createLLMClient, isModelConfigured } from './llm-client.js';
 
-/**
- * Extract keywords from query for searching
- */
-function extractKeywords(query: string): string[] {
-  // Remove common words and punctuation, but keep sports-related terms
-  const stopWords = new Set([
-    'the',
-    'a',
-    'an',
-    'is',
-    'are',
-    'was',
-    'were',
-    'what',
-    'who',
-    'when',
-    'where',
-    'how',
-    'why',
-    'about',
-    'tell',
-    'me',
-    'show',
-    'get',
-    'find',
-    'did',
-    'does',
-    'do',
-    'has',
-    'have',
-    'had',
-    'give',
-    'can',
-    'you',
-    'please',
-    'last',
-    'recent',
-    'latest',
-    'next',
-    'upcoming',
-    'previous',
-  ]);
-
-  // Words to exclude from search term (keep for intent detection)
-  const searchExclude = new Set([
-    'game',
-    'games',
-    'match',
-    'matches',
-    'score',
-    'scores',
-    'result',
-    'results',
-    'fixture',
-    'fixtures',
-    'news',
-    'table',
-    'format',
-    'list',
-    'tabular',
-  ]);
-
-  const words = query
-    .toLowerCase()
-    .replace(/[^\w\s]/g, ' ')
-    .split(/\s+/)
-    .filter((word) => word.length > 2 && !stopWords.has(word) && !searchExclude.has(word));
-
-  return [...new Set(words)];
+export interface QueryDeps {
+  dataSource: SportsDataSource;
+  /** Fetch the data for a question. Defaults to the keyword rules. */
+  retrieve?: (query: string, ds: SportsDataSource) => Promise<QueryContext>;
+  answer: (query: string, context: QueryContext) => Promise<LLMOutput>;
 }
 
-/**
- * Determine query intent
- */
-function detectIntent(
-  query: string
-): 'news' | 'team' | 'player' | 'match' | 'cricket' | 'general' {
-  const q = query.toLowerCase();
-
-  // Cricket-specific detection (prioritize this for cricket queries)
-  const cricketTeams = ['ind', 'india', 'aus', 'australia', 'eng', 'england', 'sa', 'south africa',
-    'pak', 'pakistan', 'nz', 'new zealand', 'wi', 'west indies', 'ban', 'bangladesh',
-    'sl', 'sri lanka', 'afg', 'afghanistan', 'ire', 'ireland', 'zim', 'zimbabwe'];
-  const cricketTerms = ['cricket', 'ipl', 'odi', 't20', 'test match', 'innings', 'wicket', 'runs', 'bcci', 'icc'];
-
-  const hasCricketTeam = cricketTeams.some(team => q.includes(team));
-  const hasCricketTerm = cricketTerms.some(term => q.includes(term));
-  const hasScoreQuery = q.includes('score') || q.includes('vs') || q.includes('match');
-
-  if ((hasCricketTeam && hasScoreQuery) || hasCricketTerm) {
-    return 'cricket';
-  }
-
-  if (
-    q.includes('news') ||
-    q.includes('latest') ||
-    q.includes('headline') ||
-    q.includes('update')
-  ) {
-    return 'news';
-  }
-
-  if (
-    q.includes('player') ||
-    q.includes('who is') ||
-    q.includes('biography') ||
-    q.includes('stats')
-  ) {
-    return 'player';
-  }
-
-  if (
-    q.includes('score') ||
-    q.includes('result') ||
-    q.includes('match') ||
-    q.includes('fixture') ||
-    q.includes('game') ||
-    q.includes('vs') ||
-    q.includes('versus') ||
-    q.includes('last') ||
-    q.includes('recent') ||
-    q.includes('won') ||
-    q.includes('lost') ||
-    q.includes('beat')
-  ) {
-    return 'match';
-  }
-
-  if (
-    q.includes('team') ||
-    q.includes('club') ||
-    q.includes('squad') ||
-    q.includes('stadium')
-  ) {
-    return 'team';
-  }
-
-  return 'general';
-}
+const defaultDeps: QueryDeps = {
+  dataSource: config.dataSource === 'fixtures' ? createFixtureDataSource() : liveDataSource,
+  // Agent mode needs a model; without one the keyword rules are used.
+  retrieve:
+    config.queryMode === 'agent' && isModelConfigured()
+      ? async (q, ds) => (await gatherAgentContext(q, ds, createLLMClient())).context
+      : gatherKeywordContext,
+  answer: (q, c) => queryLLM(q, c),
+};
 
 /**
  * Gather context data based on query
  */
-async function gatherContext(query: string): Promise<QueryContext> {
-  const context = createEmptyContext();
-  const keywords = extractKeywords(query);
-  const intent = detectIntent(query);
-
-  const searchTerm = keywords.join(' ') || query;
-
-  try {
-    // Fetch based on intent
-    const promises: Promise<void>[] = [];
-
-    // Cricket-specific handling
-    if (intent === 'cricket') {
-      promises.push(
-        searchCricketMatches(searchTerm).then((matches) => {
-          context.matches = matches;
-        })
-      );
-      // Also get all live matches if specific search returns empty
-      promises.push(
-        getLiveCricketMatches().then((matches) => {
-          if (context.matches.length === 0) {
-            context.matches = matches;
-          }
-        })
-      );
-      // Search cricket news
-      promises.push(
-        searchNews(searchTerm + ' cricket').then((articles) => {
-          context.articles = articles;
-        })
-      );
-    } else {
-      // Always fetch some news for non-cricket queries
-      const newsPromise =
-        intent === 'news' || keywords.length === 0
-          ? getLatestNews(10)
-          : searchNews(searchTerm);
-
-      promises.push(
-        newsPromise.then((articles) => {
-          context.articles = articles;
-        })
-      );
-
-      if (intent === 'team' || intent === 'match' || intent === 'general') {
-        promises.push(
-          searchTeams(searchTerm).then(async (teams) => {
-            context.teams = teams.slice(0, 5);
-            // If we found teams, get their recent matches
-            if (teams.length > 0) {
-              const matches = await getTeamLastEvents(teams[0].id);
-              context.matches = matches;
-            }
-          })
-        );
-      }
-
-      if (intent === 'player' || intent === 'general') {
-        promises.push(
-          searchPlayers(searchTerm).then((players) => {
-            context.players = players.slice(0, 5);
-          })
-        );
-      }
-    }
-
-    await Promise.allSettled(promises);
-  } catch (error) {
-    console.error('Error gathering context:', error);
-  }
-
-  context.lastUpdated = new Date().toISOString();
-  return context;
+export async function gatherContext(
+  query: string,
+  ds: SportsDataSource = liveDataSource
+): Promise<QueryContext> {
+  return gatherKeywordContext(query, ds);
 }
 
-/**
- * Process a user query and return a response
- */
-export async function processQuery(query: string): Promise<QueryResponse> {
-  // Gather context from various sources
-  const context = await gatherContext(query);
+export interface ProcessedQuery extends QueryResponse {
+  context: QueryContext;
+  grounding?: GroundingReport;
+}
 
-  // Check if we have any data
+const CONFIDENCE_ORDER: Record<ConfidenceLevel, number> = { high: 3, medium: 2, low: 1 };
+const lower = (a: ConfidenceLevel, b: ConfidenceLevel) =>
+  CONFIDENCE_ORDER[a] <= CONFIDENCE_ORDER[b] ? a : b;
+
+/**
+ * Process a user query: fetch data, answer from it, then check the answer
+ * against the data.
+ */
+export async function processQuery(
+  query: string,
+  deps: QueryDeps = defaultDeps
+): Promise<ProcessedQuery> {
+  const retrieve = deps.retrieve ?? gatherKeywordContext;
+  const context = await retrieve(query, deps.dataSource);
+
   const hasData =
     context.articles.length > 0 ||
     context.matches.length > 0 ||
@@ -242,34 +71,41 @@ export async function processQuery(query: string): Promise<QueryResponse> {
   if (!hasData) {
     return {
       answer:
-        "I couldn't find any relevant information for your query. Please try rephrasing or asking about a specific team, player, or match.",
+        "I don't have any data that covers this question. Try asking about a specific team, player, or match.",
       sources: [],
       confidence: 'low',
+      context,
     };
   }
 
-  // Query the LLM with context
-  const llmResponse = await queryLLM(query, context);
+  const output = await deps.answer(query, context);
+  const notes = [...(output.notes ?? [])];
+  let confidence = lower(output.confidence, calculateConfidence(context.articles, context.matches));
+  let sources = output.sources.length > 0 ? output.sources : contextSources(context);
+  let grounding: GroundingReport | undefined;
 
-  // Calculate confidence based on data quality
-  const dataConfidence = calculateConfidence(context.articles, context.matches);
-
-  // Use the lower of LLM confidence and data confidence
-  const confidenceOrder: Record<ConfidenceLevel, number> = { high: 3, medium: 2, low: 1 };
-  const finalConfidence: ConfidenceLevel =
-    confidenceOrder[llmResponse.confidence] <= confidenceOrder[dataConfidence]
-      ? llmResponse.confidence
-      : dataConfidence;
-
-  // Extract sources if not provided by LLM
-  const sources =
-    llmResponse.sources.length > 0
-      ? llmResponse.sources
-      : extractSources(context.articles);
+  if (output.mode === 'model') {
+    grounding = checkGrounding(output.answer, sources, context, buildContextString(context), query);
+    if (grounding.unsupportedNumbers.length > 0) {
+      confidence = 'low';
+      notes.push(
+        `This answer contains numbers that are not in the fetched data: ${grounding.unsupportedNumbers.join(', ')}. Treat them as unverified.`
+      );
+    }
+    if (grounding.unknownSources.length > 0) {
+      // Show only sources that actually supplied data.
+      sources = sources.filter((s) => !grounding!.unknownSources.includes(s));
+      if (sources.length === 0) sources = contextSources(context);
+    }
+  }
 
   return {
-    answer: llmResponse.answer,
+    answer: output.answer,
     sources,
-    confidence: finalConfidence,
+    confidence,
+    mode: output.mode,
+    ...(notes.length > 0 ? { notes } : {}),
+    context,
+    grounding,
   };
 }

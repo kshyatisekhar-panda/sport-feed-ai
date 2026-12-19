@@ -36,6 +36,15 @@ export function ChatMessage({ message }: ChatMessageProps) {
         {/* Assistant-only metadata */}
         {!isUser && (
           <div className="mt-2 space-y-2">
+            {/* Warnings from the grounding check, or a missing model */}
+            {message.notes && message.notes.length > 0 && (
+              <ul role="note" className="space-y-1 rounded-lg border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-900/20 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
+                {message.notes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            )}
+
             {/* Confidence indicator */}
             {message.confidence && (
               <div className="flex items-center">

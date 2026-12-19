@@ -51,10 +51,11 @@ export async function getLiveCricketMatches(): Promise<Match[]> {
     async () => {
       const apiKey = config.cricket?.apiKey;
 
-      // If no API key, return mock data for demo
+      // Without a key there is no cricket data. Never invent matches: the
+      // model would report them as real.
       if (!apiKey) {
-        console.log('No CRICKET_API_KEY configured, using demo data');
-        return getDemoCricketMatches();
+        console.log('No CRICKET_API_KEY configured, so cricket data is unavailable');
+        return [];
       }
 
       try {
@@ -65,42 +66,23 @@ export async function getLiveCricketMatches(): Promise<Match[]> {
 
         if (!response.ok) {
           console.error(`CricAPI error: ${response.status}`);
-          return getDemoCricketMatches();
+          return [];
         }
 
         const data = (await response.json()) as CricApiResponse;
 
         if (data.status !== 'success' || !data.data) {
-          return getDemoCricketMatches();
+          return [];
         }
 
         return data.data.map(mapCricApiMatch);
       } catch (error) {
         console.error('Cricket API error:', error);
-        return getDemoCricketMatches();
+        return [];
       }
     },
     60
   ); // Cache for 1 minute
-}
-
-/**
- * Demo cricket data when no API key is configured
- */
-function getDemoCricketMatches(): Match[] {
-  return [
-    {
-      id: 'demo-1',
-      homeTeam: 'India',
-      awayTeam: 'South Africa',
-      homeScore: null,
-      awayScore: null,
-      date: new Date().toISOString().split('T')[0],
-      status: 'scheduled',
-      league: 'T20 International',
-      venue: 'Demo - Configure CRICKET_API_KEY for live scores',
-    },
-  ];
 }
 
 /**
@@ -148,6 +130,7 @@ function mapCricApiMatch(m: CricApiMatch): Match {
     status: mapCricketStatus(m.status, m.matchStarted, m.matchEnded),
     league: m.matchType || 'Cricket',
     venue: m.venue,
+    source: 'CricAPI',
   };
 }
 
@@ -155,7 +138,13 @@ function mapCricApiMatch(m: CricApiMatch): Match {
  * Search for cricket matches by team name
  */
 export async function searchCricketMatches(teamName: string): Promise<Match[]> {
-  const matches = await getLiveCricketMatches();
+  return filterCricketMatches(await getLiveCricketMatches(), teamName);
+}
+
+/**
+ * Keep the matches whose teams match a name or a common abbreviation
+ */
+export function filterCricketMatches(matches: Match[], teamName: string): Match[] {
   const searchTerm = teamName.toLowerCase();
 
   // Common team abbreviations

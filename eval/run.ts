@@ -11,10 +11,15 @@ import { gatherContext } from '../apps/api/src/services/query-processor.service.
 import { contextIds, retrievalHit, type EvalQuestion } from './score.js';
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
-const questions = JSON.parse(readFileSync(here('./questions.json'), 'utf8')) as EvalQuestion[];
-
-const args = new Set(process.argv.slice(2));
-const label = [...args].find((a) => a.startsWith('--label='))?.slice('--label='.length) ?? 'current';
+const args = process.argv.slice(2);
+const flag = (name: string, fallback: string) =>
+  args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
+const label = flag('label', 'current');
+// "main" is the set the routing was built against; "holdout" was written separately and never tuned on.
+const set = flag('set', 'main');
+const questions = JSON.parse(
+  readFileSync(here(set === 'holdout' ? './holdout.json' : './questions.json'), 'utf8')
+) as EvalQuestion[];
 
 interface Row {
   id: string;
@@ -43,7 +48,7 @@ async function main() {
   const scored = rows.filter((r) => r.retrieval !== null);
   const hits = scored.filter((r) => r.retrieval).length;
 
-  console.log(`\nRetrieval (${label}): ${hits} of ${scored.length} questions fetched the records they need\n`);
+  console.log(`\nRetrieval (${label}, ${set} set): ${hits} of ${scored.length} questions fetched the records they need\n`);
   const categories = [...new Set(scored.map((r) => r.category))];
   console.log('| Category | Fetched what it needs |');
   console.log('| --- | --- |');
@@ -57,8 +62,8 @@ async function main() {
   }
 
   mkdirSync(here('./results'), { recursive: true });
-  const out = here(`./results/routing-${label}.json`);
-  writeFileSync(out, JSON.stringify({ label, hits, total: scored.length, rows }, null, 2) + '\n');
+  const out = here(`./results/routing-${label}-${set}.json`);
+  writeFileSync(out, JSON.stringify({ label, set, hits, total: scored.length, rows }, null, 2) + '\n');
 }
 
 main().catch((err) => {

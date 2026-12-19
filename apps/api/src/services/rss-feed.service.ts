@@ -1,6 +1,7 @@
 import Parser from 'rss-parser';
 import type { Article } from '@sports-ai/shared';
 import { withCache, createCacheKey } from './cache.service.js';
+import { filterArticles } from './data-source.js';
 
 const parser = new Parser({
   timeout: 10000,
@@ -76,17 +77,10 @@ export async function fetchAllNews(): Promise<Article[]> {
 }
 
 /**
- * Search articles by keyword
+ * Search articles by keywords, most matching words first
  */
 export async function searchNews(keyword: string): Promise<Article[]> {
-  const allArticles = await fetchAllNews();
-  const lowerKeyword = keyword.toLowerCase();
-
-  return allArticles.filter(
-    (article) =>
-      article.title.toLowerCase().includes(lowerKeyword) ||
-      article.description.toLowerCase().includes(lowerKeyword)
-  );
+  return filterArticles(await fetchAllNews(), keyword);
 }
 
 /**

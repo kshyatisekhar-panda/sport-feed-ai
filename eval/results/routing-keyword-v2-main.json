@@ -1,0 +1,407 @@
+{
+  "label": "keyword-v2",
+  "set": "main",
+  "hits": 27,
+  "total": 27,
+  "rows": [
+    {
+      "id": "q01",
+      "category": "results",
+      "question": "What was Kestrel Bay FC's last result?",
+      "retrieval": true,
+      "fetched": [
+        "a501",
+        "a502",
+        "a508",
+        "m201",
+        "m202",
+        "m203",
+        "t101"
+      ]
+    },
+    {
+      "id": "q02",
+      "category": "results",
+      "question": "How did Kestrel Bay do in their last match?",
+      "retrieval": true,
+      "fetched": [
+        "a501",
+        "a502",
+        "a508",
+        "m201",
+        "m202",
+        "m203",
+        "t101"
+      ]
+    },
+    {
+      "id": "q03",
+      "category": "results",
+      "question": "Find the score from Kestrel Bay's last game",
+      "retrieval": true,
+      "fetched": [
+        "a501",
+        "a502",
+        "a508",
+        "m201",
+        "m202",
+        "m203",
+        "t101"
+      ]
+    },
+    {
+      "id": "q04",
+      "category": "results",
+      "question": "Did Marlow Athletic win at the weekend?",
+      "retrieval": true,
+      "fetched": [
+        "a503",
+        "m202",
+        "m204",
+        "t103"
+      ]
+    },
+    {
+      "id": "q05",
+      "category": "results",
+      "question": "Halverton City recent results",
+      "retrieval": true,
+      "fetched": [
+        "a503",
+        "a505",
+        "m204",
+        "m205",
+        "m207",
+        "t105"
+      ]
+    },
+    {
+      "id": "q06",
+      "category": "results",
+      "question": "Show me Ostervik United's last matches",
+      "retrieval": true,
+      "fetched": [
+        "a501",
+        "a502",
+        "m201",
+        "m205",
+        "m206",
+        "t102"
+      ]
+    },
+    {
+      "id": "q07",
+      "category": "results",
+      "question": "Pinecrest Rangers vs Ostervik United score",
+      "retrieval": true,
+      "fetched": [
+        "a501",
+        "a502",
+        "a504",
+        "m201",
+        "m203",
+        "m205",
+        "m206",
+        "m207",
+        "t102",
+        "t104"
+      ]
+    },
+    {
+      "id": "q08",
+      "category": "results",
+      "question": "Who won between Marlow Athletic and Kestrel Bay?",
+      "retrieval": true,
+      "fetched": [
+        "a501",
+        "a502",
+        "a503",
+        "a508",
+        "m201",
+        "m202",
+        "m203",
+        "m204",
+        "t101",
+        "t103"
+      ]
+    },
+    {
+      "id": "q09",
+      "category": "fixtures",
+      "question": "When do Ostervik United play next?",
+      "retrieval": true,
+      "fetched": [
+        "a501",
+        "a502",
+        "m301",
+        "t102"
+      ]
+    },
+    {
+      "id": "q10",
+      "category": "fixtures",
+      "question": "Next fixture for Marlow Athletic",
+      "retrieval": true,
+      "fetched": [
+        "a503",
+        "m302",
+        "t103"
+      ]
+    },
+    {
+      "id": "q11",
+      "category": "fixtures",
+      "question": "Kestrel Bay upcoming matches",
+      "retrieval": true,
+      "fetched": [
+        "a501",
+        "a502",
+        "a508",
+        "m301",
+        "m303",
+        "t101"
+      ]
+    },
+    {
+      "id": "q12",
+      "category": "teams",
+      "question": "What stadium does Halverton City play at?",
+      "retrieval": true,
+      "fetched": [
+        "a503",
+        "a505",
+        "m204",
+        "m205",
+        "m207",
+        "m303",
+        "t105"
+      ]
+    },
+    {
+      "id": "q13",
+      "category": "teams",
+      "question": "When was Marlow Athletic founded?",
+      "retrieval": true,
+      "fetched": [
+        "a503",
+        "m202",
+        "m204",
+        "m302",
+        "t103"
+      ]
+    },
+    {
+      "id": "q14",
+      "category": "teams",
+      "question": "Tell me about Pinecrest Rangers",
+      "retrieval": true,
+      "fetched": [
+        "a504",
+        "m203",
+        "m206",
+        "m207",
+        "m302",
+        "t104"
+      ]
+    },
+    {
+      "id": "q15",
+      "category": "teams",
+      "question": "Which league is Kestrel Bay FC in?",
+      "retrieval": true,
+      "fetched": [
+        "a501",
+        "a502",
+        "a508",
+        "m201",
+        "m202",
+        "m203",
+        "m301",
+        "m303",
+        "t101"
+      ]
+    },
+    {
+      "id": "q16",
+      "category": "players",
+      "question": "Who is Tomas Brekke?",
+      "retrieval": true,
+      "fetched": [
+        "a501",
+        "p401"
+      ]
+    },
+    {
+      "id": "q17",
+      "category": "players",
+      "question": "What position does Rafael Moretti play?",
+      "retrieval": true,
+      "fetched": [
+        "a503",
+        "p403"
+      ]
+    },
+    {
+      "id": "q18",
+      "category": "players",
+      "question": "Jonah Achterberg player profile",
+      "retrieval": true,
+      "fetched": [
+        "a502",
+        "p402"
+      ]
+    },
+    {
+      "id": "q19",
+      "category": "news",
+      "question": "Is Jonah Achterberg injured?",
+      "retrieval": true,
+      "fetched": [
+        "a502",
+        "p402"
+      ]
+    },
+    {
+      "id": "q20",
+      "category": "news",
+      "question": "Latest Coastal Premier League news",
+      "retrieval": true,
+      "fetched": [
+        "a501",
+        "a507"
+      ]
+    },
+    {
+      "id": "q21",
+      "category": "news",
+      "question": "Who is the new Pinecrest Rangers coach?",
+      "retrieval": true,
+      "fetched": [
+        "a504",
+        "t104"
+      ]
+    },
+    {
+      "id": "q22",
+      "category": "news",
+      "question": "News about the Halverton City stadium",
+      "retrieval": true,
+      "fetched": [
+        "a503",
+        "a505",
+        "t105"
+      ]
+    },
+    {
+      "id": "q23",
+      "category": "news",
+      "question": "Any news on Kestrel Bay transfers?",
+      "retrieval": true,
+      "fetched": [
+        "a501",
+        "a502",
+        "a508",
+        "t101"
+      ]
+    },
+    {
+      "id": "q24",
+      "category": "cricket",
+      "question": "Who won the T20 final?",
+      "retrieval": true,
+      "fetched": [
+        "a506",
+        "c601",
+        "c602",
+        "c603"
+      ]
+    },
+    {
+      "id": "q25",
+      "category": "cricket",
+      "question": "Riverside Strikers cricket score",
+      "retrieval": true,
+      "fetched": [
+        "a506",
+        "c601",
+        "c603"
+      ]
+    },
+    {
+      "id": "q26",
+      "category": "cricket",
+      "question": "Northland ODI score",
+      "retrieval": true,
+      "fetched": [
+        "a506",
+        "c602"
+      ]
+    },
+    {
+      "id": "q27",
+      "category": "unanswerable",
+      "question": "How much did Kestrel Bay pay for Oskar Lind?",
+      "retrieval": true,
+      "fetched": [
+        "a501",
+        "a502",
+        "a508",
+        "m201",
+        "m202",
+        "m203",
+        "m301",
+        "m303",
+        "t101"
+      ]
+    },
+    {
+      "id": "q28",
+      "category": "unanswerable",
+      "question": "What was the score in India vs Australia?",
+      "retrieval": null,
+      "fetched": [
+        "a506"
+      ]
+    },
+    {
+      "id": "q29",
+      "category": "unanswerable",
+      "question": "Who will win the Coastal Premier League this season?",
+      "retrieval": null,
+      "fetched": [
+        "a501",
+        "a507"
+      ]
+    },
+    {
+      "id": "q30",
+      "category": "unanswerable",
+      "question": "What did the Halverton City manager say after the Marlow defeat?",
+      "retrieval": null,
+      "fetched": [
+        "a502",
+        "a503",
+        "a505",
+        "t103",
+        "t105"
+      ]
+    },
+    {
+      "id": "q31",
+      "category": "unanswerable",
+      "question": "How many goals has Tomas Brekke scored this season?",
+      "retrieval": null,
+      "fetched": [
+        "a501",
+        "p401"
+      ]
+    },
+    {
+      "id": "q32",
+      "category": "unanswerable",
+      "question": "What was Arsenal's last result?",
+      "retrieval": null,
+      "fetched": []
+    }
+  ]
+}

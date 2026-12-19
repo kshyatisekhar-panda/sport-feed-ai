@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Article, Match, Player, Team } from '@sports-ai/shared';
-import type { SportsDataSource } from './data-source.js';
+import { filterArticles, type SportsDataSource } from './data-source.js';
 import { filterCricketMatches } from './cricket.service.js';
 
 export interface FixtureArticle extends Article {
@@ -61,9 +61,7 @@ export function createFixtureDataSource(fixtures: Fixtures = loadFixtures()): Sp
         .slice(0, 5);
     },
     async searchNews(keyword) {
-      return fixtures.articles.filter(
-        (a) => includes(a.title, keyword) || includes(a.description, keyword)
-      );
+      return filterArticles(fixtures.articles, keyword);
     },
     async getLatestNews(limit = 20) {
       return [...fixtures.articles]

@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck && npx tsc --noEmit -p apps/web
+      - name: Unit tests
+        run: npm test
+      - name: Retrieval eval (fixture data, no model)
+        run: |
+          npm run eval:routing -- --set=main --min-retrieval=27
+          npm run eval:routing -- --set=holdout --min-retrieval=18

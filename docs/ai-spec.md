@@ -10,7 +10,7 @@ A SportsFeed Application that allows users to ask natural-language questions abo
 - Latest sports news
 - Match results & fixtures
 - Team & player info
-- Source-based answers (no hallucinations)
+- Source-based answers, checked against the fetched data
 - Chat-style UI
 
 ## 2. Tech Stack
@@ -97,12 +97,14 @@ Health check endpoint.
 - Backend **always fetches data first**
 - LLM never answers without context
 - Empty context → fallback message
-- Low temperature (0.3) for factual responses
+- Low temperature (0.2) for factual responses
 - Strict system prompt rules
+- Grounding check after the answer: numbers not in the data lower confidence and show a warning
+- Never invent data when an API has no key or fails
 
 ## 7. Success Criteria
 
-- Accurate answers
-- No hallucinations
+- Accurate answers, measured by the eval in `eval/`
+- No numbers that are not in the fetched data
 - Fast responses
 - Scalable architecture

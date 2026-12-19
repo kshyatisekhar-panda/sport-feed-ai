@@ -152,6 +152,13 @@ async function main() {
   const base = here(`./results/${withAnswers ? '' : 'routing-'}${label}-${set}`);
   writeFileSync(`${base}.json`, JSON.stringify({ label, set, mode, model: withAnswers ? config.llm.model : null, rows }, null, 2) + '\n');
   if (withAnswers) writeFileSync(`${base}.md`, lines.join('\n') + '\n');
+
+  // CI gate: fail when retrieval drops below a known level.
+  const min = Number(flag('min-retrieval', '0'));
+  if (hits < min) {
+    console.error(`\nRetrieval fell to ${hits}, below the minimum of ${min}.`);
+    process.exit(1);
+  }
 }
 
 main().catch((err) => {

@@ -1,148 +1,113 @@
 # SportsFeed AI
 
-A sports feed application that uses AI to answer natural-language questions about sports using free APIs and open-source LLMs.
+Ask a sports question in plain language and get an answer written only from live sports data: TheSportsDB, sports news feeds and CricAPI. The model never answers from memory, and every answer is checked against the data it was given.
 
-## Features
+## How it answers
 
-- Natural language Q&A about sports
-- Latest sports news from multiple sources
-- Match results and fixtures
-- Team and player information
-- Source-based answers (no hallucinations)
-- Confidence indicators for responses
+```
+question
+  -> retrieval     keyword rules, or agent mode where the model picks tools
+  -> answer        the model writes from the fetched data only
+  -> check         every number must be in the data, every source must have supplied it
+  -> chat          answer, sources, confidence and any warning
+```
 
-## Tech Stack
+* **Retrieval.** Keyword mode finds the teams and players named in the question, then fetches their results, fixtures and related news. Agent mode (`QUERY_MODE=agent`) gives the model seven tools and lets it decide what to fetch, for up to four rounds. If the model cannot do tool calls, it falls back to the keyword rules.
+* **Answer.** The prompt tells the model to use only the fetched data and to say so when the data does not cover the question.
+* **Grounding check.** A number in the answer that is not in the fetched data, such as an invented score or fee, lowers the confidence to low and shows a warning under the answer. Cited sources that supplied nothing are removed.
+* **No model, no pretending.** Without a model, or when it fails, the app shows the fetched data and says that no answer was written.
 
-- **Frontend**: Next.js 14, React, Tailwind CSS
-- **Backend**: Node.js, Express, TypeScript
-- **AI**: Open-source LLM (Mistral, LLaMA via Ollama)
-- **Data Sources**: TheSportsDB, RSS feeds (ESPN, BBC Sport, etc.)
+## Measured
 
-## Prerequisites
+The eval runs against a fixed dataset of invented clubs, players and news (`apps/api/fixtures/sports.json`). Because none of it exists, a model can only answer from the data, never from memory.
 
-- Node.js 18+
-- npm or yarn
-- [Ollama](https://ollama.ai/) (for local LLM)
+There are two question sets. The main set (32 questions) was used while fixing the retrieval. The holdout set (24 questions) was written separately, in different wording, and never tuned on. Both include questions the data cannot answer.
 
-## Setup
+**Retrieval: answerable questions that fetched the records they need**
 
-### 1. Install Dependencies
+| | Main set | Holdout set |
+| --- | --- | --- |
+| Original keyword rules | 11 of 27 | 6 of 20 |
+| Current keyword rules | 27 of 27 | 18 of 20 |
+
+The original rules failed for reasons the eval made visible:
+
+* "ind" in "find" and "wi" in "win" sent football questions to cricket.
+* The whole question was sent as one team search, so "Kestrel Bay last match" found no team.
+* Upcoming fixtures were never fetched.
+* A team's founding year never reached the model.
+
+The two holdout misses are honest gaps: searching by stadium is not supported, and "kick off" is not read as a fixtures question.
+
+Answer quality depends on the model. Run `npm run eval` with a model configured to measure correct answers, refusals on unanswerable questions and grounding for your model, in either mode.
+
+## Run it
+
+Needs Node.js 20.12 or newer.
 
 ```bash
 npm install
+cp .env.example .env        # then set LLM_PROVIDER and LLM_API_KEY
+npm run build:packages
+npm run dev:api             # API on port 3001
+npm run dev:web             # chat on http://localhost:3000
 ```
 
-### 2. Set Up Ollama
+Set `DATA_SOURCE=fixtures` in `.env` to run the whole app on the invented test data, offline.
 
-Install Ollama and pull a model:
+### Models
+
+Any OpenAI compatible API works. Set `LLM_PROVIDER` to `groq`, `openrouter`, `together`, `openai`, `ollama` or `custom`, plus `LLM_API_KEY` and optionally `LLM_MODEL`. Agent mode needs a model that supports tool calls.
+
+### Settings
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `LLM_PROVIDER` | `groq` | Which API to call |
+| `LLM_API_KEY` | | Key for that API (not needed for Ollama) |
+| `LLM_MODEL` | per provider | Model name |
+| `QUERY_MODE` | `keyword` | `keyword` rules or `agent` tool calls |
+| `DATA_SOURCE` | `live` | `live` APIs or `fixtures` test data |
+| `SPORTSDB_API_KEY` | `3` | TheSportsDB key (3 is the free tier) |
+| `CRICKET_API_KEY` | | CricAPI key. Without it there is no cricket data |
+| `CACHE_TTL` | `300` | Seconds to cache API responses |
+| `CORS_ORIGIN` | `http://localhost:3000` | Allowed origin for the web app |
+
+## Tests and eval
 
 ```bash
-# Install Ollama from https://ollama.ai/
-ollama pull mistral
+npm test                     # unit tests, no network, no model
+npm run eval:routing         # retrieval eval, offline
+npm run eval:routing -- --set=holdout
+npm run eval -- --mode=keyword     # answers too, needs a model
+npm run eval -- --mode=agent       # agent mode, needs a model with tool calls
 ```
 
-### 3. Configure Environment
+Results are written to `eval/results/`. CI runs the type check, the unit tests and both retrieval evals on every pull request, and fails if retrieval drops.
 
-Copy the example environment file:
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` as needed. Default settings work out of the box with Ollama.
-
-### 4. Build Packages
-
-```bash
-npm run build --workspace=@sports-ai/shared
-npm run build --workspace=@sports-ai/prompts
-```
-
-### 5. Start Development Servers
-
-In separate terminals:
-
-```bash
-# Start API server (port 3001)
-npm run dev:api
-
-# Start web app (port 3000)
-npm run dev:web
-```
-
-Visit http://localhost:3000 to use the app.
-
-## Project Structure
+## Project layout
 
 ```
-sport-feed-ai/
-├── apps/
-│   ├── web/            # Next.js frontend
-│   └── api/            # Node.js backend
-├── packages/
-│   ├── shared/         # Types and utilities
-│   └── prompts/        # AI prompts
-├── docs/
-│   └── ai-spec.md      # Detailed specification
-└── package.json
+apps/api/            Express API
+  fixtures/          invented test data
+  src/services/
+    retrieval/       keyword rules and agent mode
+    llm-client.ts    OpenAI compatible client with tool calls
+    llm.service.ts   answer step
+    query-processor.service.ts   retrieval, answer and grounding check
+  test/
+apps/web/            Next.js chat
+packages/shared/     types and the grounding check
+packages/prompts/    prompts and context formatting
+eval/                questions, scoring and runner
 ```
 
-## API Endpoints
+## Limits
 
-### POST /api/query
-
-Query the AI with a sports question.
-
-```bash
-curl -X POST http://localhost:3001/api/query \
-  -H "Content-Type: application/json" \
-  -d '{"query": "What are the latest football news?"}'
-```
-
-### GET /health
-
-Check API health status.
-
-## Environment Variables
-
-| Variable          | Default                  | Description             |
-| ----------------- | ------------------------ | ----------------------- |
-| PORT              | 3001                     | API server port         |
-| LLM_BASE_URL      | http://localhost:11434   | Ollama API URL          |
-| LLM_MODEL         | mistral                  | Model to use            |
-| SPORTSDB_API_KEY  | 3                        | TheSportsDB API key     |
-| CACHE_TTL         | 300                      | Cache TTL in seconds    |
-| CORS_ORIGIN       | http://localhost:3000    | Allowed CORS origin     |
-
-## Using Different LLMs
-
-The app supports multiple LLM providers:
-
-### Local (Ollama)
-
-```bash
-ollama pull mistral
-# or
-ollama pull llama3
-```
-
-### Cloud Providers
-
-Set `LLM_PROVIDER` in `.env`:
-
-- `groq` - Groq Cloud (fast inference)
-- `openrouter` - OpenRouter (multiple models)
-- `together` - Together AI
-- `openai` - OpenAI API
-
-Update `LLM_MODEL` and add provider API key accordingly.
-
-## Responsive Design
-
-The UI is fully responsive and works on:
-- Mobile phones (320px+)
-- Tablets (768px+)
-- Desktops (1024px+)
+* The grounding check catches numbers, not words. A wrong team name or a made up quote passes it.
+* Numbers written as words ("twice", "six weeks") are not checked.
+* Answer scoring looks for expected facts in the text. It can miss a correct answer phrased in an unexpected way.
+* News comes from public feeds and is matched by keywords, so recall depends on headline wording.
 
 ## License
 

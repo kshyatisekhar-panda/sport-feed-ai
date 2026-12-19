@@ -1,3 +1,11 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+// Load the repository's .env (same path from src/ and dist/). Variables that
+// are already set win.
+const envPath = fileURLToPath(new URL('../../../../.env', import.meta.url));
+if (existsSync(envPath)) process.loadEnvFile(envPath);
+
 // Provider presets for easy switching
 const LLM_PROVIDERS = {
   groq: {
@@ -44,6 +52,9 @@ export const config = {
     timeout: parseInt(process.env.LLM_TIMEOUT || '30000', 10),
     mockMode: process.env.LLM_MOCK_MODE === 'true',
   },
+
+  // 'keyword' fetches data with keyword rules; 'agent' lets the model choose tools
+  queryMode: (process.env.QUERY_MODE === 'agent' ? 'agent' : 'keyword') as 'keyword' | 'agent',
 
   // 'live' calls the real APIs; 'fixtures' answers from apps/api/fixtures/sports.json
   dataSource: (process.env.DATA_SOURCE === 'fixtures' ? 'fixtures' : 'live') as 'live' | 'fixtures',

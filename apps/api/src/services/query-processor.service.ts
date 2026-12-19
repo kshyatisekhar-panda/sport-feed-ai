@@ -12,6 +12,8 @@ import { createFixtureDataSource } from './fixture-data-source.js';
 import { config } from '../config/app.config.js';
 import { queryLLM } from './llm.service.js';
 import { gatherKeywordContext } from './retrieval/keyword.js';
+import { gatherAgentContext } from './retrieval/agent.js';
+import { createLLMClient, isModelConfigured } from './llm-client.js';
 
 export interface QueryDeps {
   dataSource: SportsDataSource;
@@ -22,6 +24,11 @@ export interface QueryDeps {
 
 const defaultDeps: QueryDeps = {
   dataSource: config.dataSource === 'fixtures' ? createFixtureDataSource() : liveDataSource,
+  // Agent mode needs a model; without one the keyword rules are used.
+  retrieve:
+    config.queryMode === 'agent' && isModelConfigured()
+      ? async (q, ds) => (await gatherAgentContext(q, ds, createLLMClient())).context
+      : gatherKeywordContext,
   answer: (q, c) => queryLLM(q, c),
 };
 

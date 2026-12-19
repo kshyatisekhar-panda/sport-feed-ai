@@ -1,8 +1,8 @@
 {
   "label": "keyword-v2",
   "set": "main",
-  "hits": 27,
-  "total": 27,
+  "mode": "keyword",
+  "model": null,
   "rows": [
     {
       "id": "q01",

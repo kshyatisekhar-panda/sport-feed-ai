@@ -1,8 +1,8 @@
 {
   "label": "keyword-v2",
   "set": "holdout",
-  "hits": 18,
-  "total": 20,
+  "mode": "keyword",
+  "model": null,
   "rows": [
     {
       "id": "h01",

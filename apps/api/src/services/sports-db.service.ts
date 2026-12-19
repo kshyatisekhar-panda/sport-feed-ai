@@ -170,6 +170,7 @@ function mapTeam(t: SportsDbTeam): Team {
     stadium: t.strStadium,
     founded: t.intFormedYear ? parseInt(t.intFormedYear, 10) : undefined,
     description: t.strDescriptionEN,
+    source: 'TheSportsDB',
   };
 }
 
@@ -185,6 +186,7 @@ function mapPlayer(p: SportsDbPlayer): Player {
     weight: p.strWeight,
     description: p.strDescriptionEN,
     thumbnail: p.strThumb,
+    source: 'TheSportsDB',
   };
 }
 
@@ -199,6 +201,7 @@ function mapMatch(e: SportsDbEvent): Match {
     status: mapStatus(e.strStatus),
     league: e.strLeague,
     venue: e.strVenue,
+    source: 'TheSportsDB',
   };
 }
 

@@ -61,6 +61,7 @@ export function useChat(): UseChatReturn {
         content: response.answer,
         sources: response.sources,
         confidence: response.confidence,
+        notes: response.notes,
         timestamp: new Date(),
       };
 

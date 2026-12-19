@@ -45,6 +45,9 @@ export const config = {
     mockMode: process.env.LLM_MOCK_MODE === 'true',
   },
 
+  // 'live' calls the real APIs; 'fixtures' answers from apps/api/fixtures/sports.json
+  dataSource: (process.env.DATA_SOURCE === 'fixtures' ? 'fixtures' : 'live') as 'live' | 'fixtures',
+
   // TheSportsDB API (Free)
   sportsDb: {
     baseUrl: 'https://www.thesportsdb.com/api/v1/json',

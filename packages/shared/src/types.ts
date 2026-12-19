@@ -7,6 +7,10 @@ export interface QueryResponse {
   answer: string;
   sources: string[];
   confidence: ConfidenceLevel;
+  /** 'model' when a language model wrote the answer, 'data-only' when none was available. */
+  mode?: 'model' | 'data-only';
+  /** Plain warnings for the reader, e.g. numbers that are not in the sources. */
+  notes?: string[];
 }
 
 export type ConfidenceLevel = 'high' | 'medium' | 'low';
@@ -30,6 +34,8 @@ export interface Match {
   status: MatchStatus;
   league: string;
   venue?: string;
+  /** Who supplied this record, e.g. TheSportsDB. */
+  source?: string;
 }
 
 export type MatchStatus = 'scheduled' | 'live' | 'finished' | 'postponed' | 'cancelled';
@@ -44,6 +50,7 @@ export interface Team {
   stadium?: string;
   founded?: number;
   description?: string;
+  source?: string;
 }
 
 export interface Player {
@@ -57,6 +64,7 @@ export interface Player {
   weight?: string;
   description?: string;
   thumbnail?: string;
+  source?: string;
 }
 
 export interface Standing {
@@ -92,6 +100,8 @@ export interface LLMOutput {
   answer: string;
   sources: string[];
   confidence: ConfidenceLevel;
+  mode?: 'model' | 'data-only';
+  notes?: string[];
 }
 
 // API Response wrapper
@@ -108,5 +118,6 @@ export interface ChatMessage {
   content: string;
   sources?: string[];
   confidence?: ConfidenceLevel;
+  notes?: string[];
   timestamp: Date;
 }

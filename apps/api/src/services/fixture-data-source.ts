@@ -20,8 +20,19 @@ export const DEFAULT_FIXTURES_PATH = fileURLToPath(
   new URL('../../fixtures/sports.json', import.meta.url)
 );
 
+export const FIXTURE_SOURCE = 'Fixture data';
+
 export function loadFixtures(path: string = DEFAULT_FIXTURES_PATH): Fixtures {
-  return JSON.parse(readFileSync(path, 'utf8')) as Fixtures;
+  const raw = JSON.parse(readFileSync(path, 'utf8')) as Fixtures;
+  const tag = <T extends { source?: string }>(items: T[]) =>
+    items.map((i) => ({ ...i, source: i.source ?? FIXTURE_SOURCE }));
+  return {
+    teams: tag(raw.teams),
+    matches: tag(raw.matches),
+    players: tag(raw.players),
+    articles: raw.articles,
+    cricketMatches: tag(raw.cricketMatches),
+  };
 }
 
 const includes = (text: string | undefined, query: string) =>
